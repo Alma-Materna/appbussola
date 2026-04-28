@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bússola Alma Materna</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #fdf5f7;
+            color: #4a4a4a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .header { text-align: center; margin: 20px 0; }
+        h1 { color: #b5838d; margin-bottom: 5px; font-size: 1.5rem; }
+        .autor { font-style: italic; color: #6d6875; font-size: 0.9em; }
+
+        .menu-urgencia {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .btn-sos, .btn-reparacao {
+            flex: 1; padding: 15px; font-size: 0.9em; color: white;
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer;
+        }
+        .btn-sos { background-color: #e5989b; }
+        .btn-reparacao { background-color: #6d6875; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.6);
+            z-index: 1000; justify-content: center; align-items: center;
+        }
+
+        .modal-conteudo {
+            background-color: white; padding: 25px; border-radius: 20px;
+            width: 85%; max-width: 450px; border-top: 10px solid #b5838d;
+            overflow-y: auto; max-height: 90vh;
+        }
+
+        .fechar-modal { float: right; cursor: pointer; font-weight: bold; color: #b5838d; }
+
+        .fase-container {
+            width: 100%; max-width: 500px; margin-bottom: 20px;
+            border-radius: 15px; padding: 15px; background-color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .fase-titulo {
+            font-size: 0.85em; font-weight: bold; color: #6d6875;
+            margin-bottom: 12px; text-transform: uppercase;
+            letter-spacing: 1px; border-left: 4px solid #b5838d; padding-left: 10px;
+        }
+
+        .grid-fase { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        @media (max-width: 500px) { .grid-fase { grid-template-columns: repeat(4, 1fr); } }
+
+        .btn-dia {
+            padding: 12px 2px; border: none; border-radius: 10px;
+            background-color: #ffb4a2; color: white; cursor: pointer;
+            font-weight: bold; font-size: 0.85em;
+        }
+
+        .concluido { background-color: #adc178 !important; }
+
+        #cartao {
+            background: white; padding: 25px; border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            max-width: 450px; width: 90%; border-top: 8px solid #b5838d;
+            margin-bottom: 20px;
+        }
+
+        .sessao-titulo { font-weight: bold; color: #b5838d; margin-top: 15px; text-transform: uppercase; font-size: 0.75em; }
+        .texto-conteudo { line-height: 1.6; margin-top: 5px; margin-bottom: 15px; }
+
+        .area-notas {
+            width: 100%; box-sizing: border-box; border: 1px dashed #ffb4a2;
+            border-radius: 10px; padding: 12px; font-family: inherit;
+            background-color: #fff9f9; resize: vertical; min-height: 120px;
+            font-size: 0.95em; margin-top: 10px;
+        }
+
+        .btn-acao {
+            width: 100%; margin-top: 15px; background-color: #b5838d;
+            color: white; padding: 12px; border: none; border-radius: 10px;
+            font-weight: bold; cursor: pointer;
+        }
+
+        .btn-voltar {
+            background-color: transparent; color: #6d6875; border: 1px solid #6d6875; margin-top: 10px;
+        }
+
+        .checklist-box {
+            background: #fdf5f7; padding: 15px; border-radius: 10px; 
+            font-size: 0.85em; margin: 15px 0; border: 1px solid #f5cac3;
+        }
+
+        .footer-info {
+            max-width: 500px; text-align: center; margin-top: 20px;
+            padding: 20px; border-top: 1px solid #eee; color: #888;
+            font-size: 0.75em; line-height: 1.5;
+        }
+
+        .btn-reset { background: none; color: #b5838d; border: none; text-decoration: underline; font-size: 0.75em; cursor: pointer; margin-bottom: 20px; }
+        
+        .btn-flex { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-sim { background-color: #adc178; flex: 1; }
+        .btn-nao { background-color: #e5989b; flex: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Bússola Alma Materna</h1>
+        <div class="autor">Lilian Santos</div>
+    </div>
+
+    <div class="menu-urgencia">
+        <button class="btn-sos" onclick="abrirModal('modal-sos')">🆘 SOS CRISE</button>
+        <button class="btn-reparacao" onclick="abrirModal('modal-reparacao')">🩹 REPARAÇÃO</button>
+    </div>
+
+    <div id="jornada-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+
+    <div id="cartao">
+        <h2 id="dia-display" style="color: #b5838d;">Bem-vinda 🌸</h2>
+        <div id="conteudo-app">
+            <p class="texto-conteudo">As frases de reflexão que você encontra aqui, não são para te doutrinar. Estudos em psicologia indicam que a espiritualidade pode atuar como um recurso de apoio emocional, ajudando na melhora da saúde mental.</p>
+            <p class="texto-conteudo">Selecione um dia para começar a sua jornada.</p>
+        </div>
+        <div id="bloco-notas" style="display:none;">
+            <div class="sessao-titulo">O meu diário de hoje</div>
+            <textarea id="texto-diario" class="area-notas" placeholder="Escreva aqui..."></textarea>
+        </div>
+    </div>
+
+    <button class="btn-reset" onclick="abrirModal('modal-confirmacao-reset')">Reiniciar Ciclo da Jornada</button>
+
+    <div class="footer-info">
+        <p>Este aplicativo é uma ferramenta de apoio emocional e não substitui o acompanhamento terapêutico profissional. Este recurso não fornece diagnósticos psicológicos.</p>
+        <p><strong>Lilian Santos — Psicóloga | CRP 06/113519</strong></p>
+    </div>
+
+    <div id="modal-confirmacao-reset" class="modal">
+        <div class="modal-conteudo">
+            <h3 style="color: #b5838d;">Reiniciar Jornada</h3>
+            <div id="bloco-pergunta-1">
+                <p>Deseja reiniciar seu progresso na jornada de 28 dias?</p>
+                <div class="btn-flex">
+                    <button onclick="confirmarReiniciar(true)" class="btn-acao btn-sim">Sim</button>
+                    <button onclick="fecharModal('modal-confirmacao-reset')" class="btn-acao btn-nao">Não</button>
+                </div>
+            </div>
+            <div id="pergunta-extra" style="display:none;">
+                <p>Deseja apagar também seus registros pessoais dos botões SOS e Reparação?</p>
+                <div class="btn-flex">
+                    <button onclick="finalizarReset(true)" class="btn-acao btn-sim">Sim</button>
+                    <button onclick="finalizarReset(false)" class="btn-acao btn-nao">Não</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-sos" class="modal">
+        <div class="modal-conteudo">
+            <span class="fechar-modal" onclick="fecharModal('modal-sos')">X</span>
+            <div id="sos-menu">
+                <h2 style="color: #e5989b;">O que está acontecendo?</h2>
+                <button onclick="iniciarSOS('explodir')" class="btn-acao" style="background-color:#e5989b;">🔴 Vou Explodir</button>
+                <button onclick="iniciarSOS('travou')" class="btn-acao" style="background-color:#f28482;">🟠 Meu Filho Travou</button>
+            </div>
+            <div id="sos-acao" style="display:none;">
+                <h3 id="sos-titulo-dinamico" style="color: #b5838d;"></h3>
+                <div id="sos-roteiro" style="font-style: italic; background: #fff9f9; padding: 15px; border-radius: 10px; border: 1px solid #ffb4a2; line-height: 1.5;"></div>
+                <div class="checklist-box">
+                    <strong>📋 Checklist de Emergência:</strong>
+                    <ul style="margin: 5px 0; padding-left: 20px;">
+                        <li>💧 Beber água gelada</li>
+                        <li>💡 Luz baixa</li>
+                        <li>✋ Mãos na parede (Empurre por 10 seg)</li>
+                    </ul>
+                </div>
+                <button onclick="irParaPosCrise()" class="btn-acao" style="background-color:#adc178;">Já estou melhor (Registrar)</button>
+                <button onclick="voltarParaMenuSOS()" class="btn-acao btn-voltar">Voltar</button>
+            </div>
+            <div id="sos-pos" style="display:none;">
+                <h3 id="sos-pergunta-dinamica" style="color: #b5838d;"></h3>
+                <p id="sos-subtexto-dinamico" style="font-size: 0.85em; color: #6d6875;"></p>
+                <textarea id="texto-sos-persistente" class="area-notas" oninput="salvarNotaEmergencia('sos')"></textarea>
+                <button onclick="fecharModal('modal-sos')" class="btn-acao">Salvar e Sair</button>
+                <button onclick="voltarParaAcaoSOS()" class="btn-acao btn-voltar">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-reparacao" class="modal">
+        <div class="modal-conteudo">
+            <span class="fechar-modal" onclick="fecharModal('modal-reparacao')">X</span>
+            <h2 style="color: #6d6875;">🩹 Caminho da Reparação</h2>
+            <div id="reparacao-passos">
+                <div class="texto-conteudo" style="font-size: 0.9em;">
+                    <p><strong>1. Autorregulação Primeiro:</strong> Afaste-se. Beba água.</p>
+                    <p><strong>2. Abaixe-se e Conecte:</strong> Nível dos olhos.</p>
+                    <p><strong>3. Nomeie e Valide:</strong> Sinto muito.</p>
+                    <p><strong>4. Responsabilidade:</strong> É minha função me acalmar.</p>
+                    <p><strong>5. Plano de Saída:</strong> Vamos recomeçar?</p>
+                </div>
+                <button onclick="irParaReflexaoReparacao()" class="btn-acao" style="background-color:#6d6875;">Fiz a reparação (Refletir)</button>
+            </div>
+            <div id="reparacao-reflexao" style="display:none;">
+                <h3 style="color: #6d6875;">Reflexão Pós-Reparação</h3>
+                <textarea id="texto-reparacao-persistente" class="area-notas" oninput="salvarNotaEmergencia('reparacao')"></textarea>
+                <button onclick="fecharModal('modal-reparacao')" class="btn-acao" style="background-color:#6d6875;">Concluir e Salvar</button>
+                <button onclick="voltarParaPassosReparacao()" class="btn-acao btn-voltar">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scriptsSOS = {
+            'explodir': { titulo: "Vou Explodir", texto: "Pare agora. Coloque a mão no seu peito. Você não é uma mãe má, você é uma mãe sobrecarregada.", pergunta: "O que disparou seu gatilho?", subtexto: "Como seu corpo se sentiu?" },
+            'travou': { titulo: "Meu Filho Travou", texto: "O andar de cima do seu filho desligou. Abaixe-se. Fique no nível dele.", pergunta: "O que estava acontecendo antes?", subtexto: "Ele estava cansado ou com fome?" }
+        };
+
+        const jornadaDados = {
+            1: { frase: '"Deem graças em todas as circunstâncias." (1 Tessalonicenses 5:18)', exercicio: 'Escreva 3 coisas pelas quais você é grata hoje. Podem ser simples – como ter tomado um café quente ou o sorriso do seu filho.' },
+            2: { frase: '"A ansiedade não esvazia o sofrimento do amanhã, mas esvazia a força de hoje." - Corrie Ten Boom', exercicio: 'Respire profundamente por 3 minutos. Inspire contando até 4, segure por 2, solte contando até 6. Anote como você se sentiu antes e depois.' },
+            3: { frase: '"Tudo posso naquele que me fortalece." (Filipenses 4:13)', exercicio: 'Escreva um pensamento que trouxe ansiedade hoje. Depois, escreva uma alternativa mais realista e encorajadora.' },
+            4: { frase: '"A oração é a chave da manhã e o ferrolho da noite." - Mahatma Gandhi', exercicio: 'Escreva uma oração curta ou uma frase para entregar a Deus, algo que está pesando no seu coração hoje.' },
+            5: { frase: '"A alegria do Senhor é a nossa força." (Neemias 8:10)', exercicio: 'De 0 a 10, como você se sente hoje? O que você poderia fazer agora para aumentar esse número em 1 ponto?' },
+            6: { frase: '"Ore como se tudo dependesse de Deus. Trabalhe como se tudo dependesse de você." - Santo Agostinho', exercicio: 'Escreva tudo que te preocupa. Marque com um ✔️ o que pode resolver e com um 🙏 o que vai entregar a Deus.' },
+            7: { frase: '"Não se preocupe com o que não pode controlar, mas entregue ao único que pode"', exercicio: 'Escreva algo que você sente que precisa controlar. Pergunte-se: "O que depende de mim?" e "O que não depende?".' },
+            8: { frase: '"O Senhor é o meu pastor; nada me faltará." (Salmo 23:1)', exercicio: 'Feche os olhos e imagine-se em um lugar seguro. Descreva esse lugar e como você se sente nele.' },
+            9: { frase: '"A gratidão transforma o que temos em suficiente."', exercicio: 'Liste 3 pequenas vitórias ou progressos dos últimos 7 dias.' },
+            10: { frase: '"Deus não remove montanhas, Ele nos dá força para escalá-las." - Charles Surgeon', exercicio: 'Escolha algo que está te sobrecarregando. Divida em 3 passos menores que você pode fazer na semana.' },
+            11: { frase: '"Respire fundo. Até aqui o Senhor te sustentou."', exercicio: 'Ao inspirar, diga: "Recebo paz". Ao expirar, diga: "Solto o medo". Anote como se sente após 5 ciclos.' },
+            12: { frase: '"O amor lança fora todo medo." (1 João 4:18)', exercicio: 'Anote algo que te trouxe medo hoje. Escreva o que faria se agisse com amor.' },
+            13: { frase: '"O choro pode durar uma noite, mas a alegria vem pela manhã." (Salmo 30:5)', exercicio: 'Escreva uma situação difícil que você superou e o que aprendeu com ela.' },
+            14: { frase: '"Aquietem-se e saibam que Eu sou Deus." (Salmo 46:10)', exercicio: 'Fique 1 minuto observando sua respiração. Anote 3 coisas ao seu redor pelas quais é grata agora.' },
+            15: { frase: '"Suficiente para o dia é o seu próprio mal." (Mateus 6:34)', exercicio: 'Revisão do dia: Escreva o que foi bom, o que foi difícil e o que gostaria de melhorar amanhã.' },
+            16: { frase: '"Eis que estou com vocês todos os dias." (Mateus 28:20)', exercicio: 'Escreva uma carta para você mesma, encorajando-a como se falasse com uma amiga querida.' },
+            17: { frase: '"A esperança é a âncora da alma." (Hebreus 6:19)', exercicio: 'Escreva 3 coisas que te dão esperança hoje.' },
+            18: { frase: '"Mesmo quando eu andar por um vale escuro e profundo, não terei medo." (Salmo 23:4)', exercicio: 'Escreva um pensamento negativo recorrente e escreva uma versão mais gentil.' },
+            19: { frase: '"Não temas, pois Eu sou contigo." (Isaías 41:10)', exercicio: 'Liste 3 pessoas ou recursos que você pode buscar quando se sentir sobrecarregada.' },
+            20: { frase: '"Se Deus é por nós, quem será contra nós?" (Romanos 8:31)', exercicio: 'Liste as mudanças positivas que você percebeu em si mesma desde o dia 1.' },
+            21: { frase: '"Eis que faço novas todas as coisas." (Apocalipse 21:5)', exercicio: 'Escreva 1 compromisso que quer manter para continuar cuidando da sua saúde emocional.' },
+            22: { frase: '"Lancem sobre Ele toda a sua ansiedade, porque Ele tem cuidado de vocês." (1 Pedro 5:7)', exercicio: 'Respire e Entregue: Inspire por 3s, segure 3s e solte. Repita: "Senhor, entrego meu cansaço a Ti".' },
+            23: { frase: '"Levamos cativo todo pensamento, para torná-lo obediente a Cristo." (2 Coríntios 10:5)', exercicio: 'Nomeie e Questione: Escreva o pensamento ("Sou uma mãe horrível"). Questione se é fato ou cansaço.' },
+            24: { frase: '"Venham a mim todos os que estão cansados, e eu lhes darei descanso." (Mateus 11:28)', exercicio: 'Faça uma Mini-Pausa: Afaste-se por 5 minutos. Feche os olhos, ore ou leia um versículo.' },
+            25: { frase: '"Um coração alegre é bom remédio." (Provérbios 17:22)', exercicio: 'Pratique um Pequeno Prazer: Tome um chá, ouça música ou alongue-se.' },
+            26: { frase: '"Basta a cada dia o seu próprio mal." (Mateus 6:34)', exercicio: 'Defina Uma Só Prioridade: Escolha apenas uma meta para o dia (ex.: jantar em família).' },
+            27: { frase: '"A minha graça é suficiente para você." (2 Coríntios 12:9)', exercicio: 'Pratique Autocompaixão: Mão no peito e repita: "Estou fazendo o melhor que posso hoje".' },
+            28: { frase: '"Deem graças em todas as circunstâncias." (1 Tessalonicenses 5:18)', exercicio: 'Celebre uma Vitória: Escreva algo que deu certo hoje, por menor que seja.' }
+        };
+
+        const fasesConfig = [
+            { nome: "Parte I: Respire e Acolha", dias: [1, 2, 3, 4, 5, 6, 7] },
+            { nome: "Parte II: Confie e Fortaleça", dias: [8, 9, 10, 11, 12, 13, 14] },
+            { nome: "Parte III: Celebre e Floresça", dias: [15, 16, 17, 18, 19, 20, 21] },
+            { nome: "Respira e Confia", dias: [22, 23, 24, 25, 26, 27, 28] }
+        ];
+
+        let concluidos = JSON.parse(localStorage.getItem('progressoBussola')) || [];
+        let notasDiario = JSON.parse(localStorage.getItem('notasDiarioBussola')) || {};
+        let diaAtual = null;
+        let sosAtual = '';
+
+        function abrirModal(id) { 
+            if(id === 'modal-confirmacao-reset') {
+                document.getElementById('bloco-pergunta-1').style.display = 'block';
+                document.getElementById('pergunta-extra').style.display = 'none';
+            }
+            document.getElementById(id).style.display = 'flex'; 
+        }
+
+        function fecharModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            if(id === 'modal-sos') voltarParaMenuSOS();
+            if(id === 'modal-reparacao') voltarParaPassosReparacao();
+        }
+
+        function confirmarReiniciar(prosseguir) {
+            if(prosseguir) {
+                document.getElementById('bloco-pergunta-1').style.display = 'none';
+                document.getElementById('pergunta-extra').style.display = 'block';
+            }
+        }
+
+        function finalizarReset(apagarEmergencia) {
+            localStorage.removeItem('progressoBussola');
+            localStorage.removeItem('notasDiarioBussola');
+            if(apagarEmergencia) localStorage.removeItem('notasEmergenciaBussola');
+            location.reload();
+        }
+
+        // Funções SOS
+        function voltarParaMenuSOS() {
+            document.getElementById('sos-menu').style.display = 'block';
+            document.getElementById('sos-acao').style.display = 'none';
+            document.getElementById('sos-pos').style.display = 'none';
+        }
+
+        function voltarParaAcaoSOS() {
+            document.getElementById('sos-acao').style.display = 'block';
+            document.getElementById('sos-pos').style.display = 'none';
+        }
+
+        function iniciarSOS(tipo) {
+            sosAtual = tipo;
+            document.getElementById('sos-menu').style.display = 'none';
+            document.getElementById('sos-acao').style.display = 'block';
+            document.getElementById('sos-titulo-dinamico').innerText = scriptsSOS[tipo].titulo;
+            document.getElementById('sos-roteiro').innerText = scriptsSOS[tipo].texto;
+        }
+
+        function irParaPosCrise() {
+            document.getElementById('sos-acao').style.display = 'none';
+            document.getElementById('sos-pos').style.display = 'block';
+            document.getElementById('sos-pergunta-dinamica').innerText = scriptsSOS[sosAtual].pergunta;
+            document.getElementById('sos-subtexto-dinamico').innerText = scriptsSOS[sosAtual].subtexto;
+            let n = JSON.parse(localStorage.getItem('notasEmergenciaBussola')) || {};
+            document.getElementById('texto-sos-persistente').value = n['sos_' + sosAtual] || "";
+        }
+
+        // Funções Reparação
+        function voltarParaPassosReparacao() {
+            document.getElementById('reparacao-passos').style.display = 'block';
+            document.getElementById('reparacao-reflexao').style.display = 'none';
+        }
+
+        function irParaReflexaoReparacao() {
+            document.getElementById('reparacao-passos').style.display = 'none';
+            document.getElementById('reparacao-reflexao').style.display = 'block';
+            let n = JSON.parse(localStorage.getItem('notasEmergenciaBussola')) || {};
+            document.getElementById('texto-reparacao-persistente').value = n['reparacao'] || "";
+        }
+
+        function salvarNotaEmergencia(tipo) {
+            let n = JSON.parse(localStorage.getItem('notasEmergenciaBussola')) || {};
+            let campo = (tipo === 'sos') ? document.getElementById('texto-sos-persistente') : document.getElementById('texto-reparacao-persistente');
+            let chave = (tipo === 'sos') ? 'sos_' + sosAtual : 'reparacao';
+            
+            const agora = new Date();
+            const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR');
+
+            // Insere a data se o campo estiver vazio ou se for uma nova linha no início
+            if (campo.value.length === 1 && !campo.value.includes("[")) { 
+                campo.value = "[" + dataFormatada + "]: " + campo.value; 
+            }
+            
+            n[chave] = campo.value;
+            localStorage.setItem('notasEmergenciaBussola', JSON.stringify(n));
+        }
+
+        function renderizarApp() {
+            const pai = document.getElementById('jornada-container');
+            pai.innerHTML = "";
+            fasesConfig.forEach(fase => {
+                const divFase = document.createElement('div');
+                divFase.className = 'fase-container';
+                divFase.innerHTML = `<div class="fase-titulo">${fase.nome}</div>`;
+                const grade = document.createElement('div');
+                grade.className = 'grid-fase';
+                fase.dias.forEach(d => {
+                    let btn = document.createElement('button');
+                    btn.className = concluidos.includes(d) ? 'btn-dia concluido' : 'btn-dia';
+                    btn.innerText = concluidos.includes(d) ? d + " ✅" : d;
+                    btn.onclick = () => mostrarConteudo(d, btn);
+                    grade.appendChild(btn);
+                });
+                divFase.appendChild(grade);
+                pai.appendChild(divFase);
+            });
+        }
+
+        function mostrarConteudo(dia, botao) {
+            diaAtual = dia;
+            const data = jornadaDados[dia];
+            document.getElementById('dia-display').innerText = "Dia " + dia;
+            document.getElementById('conteudo-app').innerHTML = `<div class="sessao-titulo">Reflexão</div><p class="texto-conteudo">${data.frase}</p><div class="sessao-titulo">Exercício</div><p class="texto-conteudo">${data.exercicio}</p>`;
+            document.getElementById('bloco-notas').style.display = 'block';
+            document.getElementById('texto-diario').value = notasDiario[dia] || "";
+            if (!concluidos.includes(dia)) {
+                concluidos.push(dia);
+                localStorage.setItem('progressoBussola', JSON.stringify(concluidos));
+                botao.innerText = dia + " ✅";
+                botao.classList.add('concluido');
+            }
+        }
+
+        document.getElementById('texto-diario').oninput = (e) => { 
+            if (diaAtual) { 
+                notasDiario[diaAtual] = e.target.value; 
+                localStorage.setItem('notasDiarioBussola', JSON.stringify(notasDiario)); 
+            } 
+        };
+
+        renderizarApp();
+    </script>
+</body>
+</html>
